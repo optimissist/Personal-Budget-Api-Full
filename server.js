@@ -2,12 +2,17 @@ const express = require('express');
 const app = express();
 require('dotenv').config();
 
+const swaggerUi = require('swagger-ui-express');
+const yaml = require('yamljs');
+const trackerSpec = yaml.load('./docs/openapi.yaml');
 
 app.use(express.json()); //express json middleware
 
 app.get('/', (req, res) => {
     res.send('Welcome!');
 })
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(trackerSpec));
 
 // designate which PORT the server will listen on
 const PORT = process.env.PORT || 3001;

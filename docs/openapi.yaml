@@ -1,0 +1,43 @@
+openapi: 3.0.0
+info:
+  title: Personal Budget Tracker
+  version: 1.0.0
+  description: A basic API for working with a personal budget tracker. 
+servers: 
+ - url: http://localhost:3000
+components:
+  schemas:
+    Envelope: #schema names are capitalized and singular
+      type: object #the other type you will see is array
+      properties:
+        id:
+          type: integer
+          example: 2
+        title:
+          maxLength: 50
+          type: string
+          example: "Groceries"
+        balance:
+          type: string
+          example: "400.00"
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        envelope_id:
+          type: integer
+          example: 2
+        amount:
+          type: string
+          example: "400.00"
+        recipient:
+          maxLength: 100
+          type: string
+          example: "Whole Foods"
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-11T08:00:00.000Z"
+paths:
