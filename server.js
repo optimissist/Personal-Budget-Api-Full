@@ -6,11 +6,16 @@ const swaggerUi = require('swagger-ui-express');
 const yaml = require('yamljs');
 const trackerSpec = yaml.load('./docs/openapi.yaml');
 
+const envelopesRouter = require('./routes/envelopes.js')
+
 app.use(express.json()); //express json middleware
 
 app.get('/', (req, res) => {
     res.send('Welcome!');
 })
+
+
+app.use('/envelopes', envelopesRouter);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(trackerSpec));
 
