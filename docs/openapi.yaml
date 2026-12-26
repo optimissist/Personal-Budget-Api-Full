@@ -41,3 +41,42 @@ components:
           format: date-time
           example: "2026-12-11T08:00:00.000Z"
 paths:
+  /envelopes:
+    get:
+      tags:
+        - Envelope
+      summary: Get all envelopes
+      responses:
+        '200':
+          description: gets all envelopes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Envelope'
+        '500':
+          description: Could not load envelopes
+  /envelopes/{envelopeId}:
+    get:
+      tags:
+        - Envelope
+      summary: get envelope with specific id
+      parameters:
+        - name: envelopeId
+          in: path 
+          required: true
+          schema:
+            type: integer
+            example: 5
+      responses:
+        '200':
+          description: gets envelope with specific id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '404': 
+          description: envelope {id} not found
+        '500':
+          description: could not load envelope

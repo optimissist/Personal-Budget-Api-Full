@@ -3,6 +3,8 @@ const db = require('../db');
 
 const envelopesRouter = express.Router();
 
+const envelopesColumns = 'id, title, balance';
+
 envelopesRouter.param('envelopeId', async (req, res, next, id) => {
   try {
     const envelopeId = Number(id);
@@ -19,5 +21,17 @@ envelopesRouter.param('envelopeId', async (req, res, next, id) => {
   }
 });
 
+envelopesRouter.get('/', async (req, res) => {
+    try {
+        const results = await db.query(`select ${envelopesColumns} from envelopes order by id`)
+        res.json(results.rows);
+    } catch (err) {
+        res.status(500).json({message: 'Could not load envelopes'})
+    }
+});
+
+envelopesRouter.get('/:envelopeId',  (req, res) => {
+  res.json(req.envelope);
+})
 
 module.exports = envelopesRouter;
