@@ -219,3 +219,42 @@ paths:
           description: Envelope not found
         '500':
           description: Could not complete transfer
+  /transactions:
+    get:
+      tags:
+        - Transaction
+      summary: Get all transactions
+      responses:
+        '200':
+          description: gets all transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '500':
+          description: Could not load transactions
+  /transactions/{transactionId}:
+    get:
+      tags:
+        - Transaction
+      summary: get transaction with specific id
+      parameters:
+        - name: transactionId
+          in: path 
+          required: true
+          schema:
+            type: integer
+            example: 5
+      responses:
+        '200':
+          description: gets transaction with specific id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '404': 
+          description: transaction {id} not found
+        '500':
+          description: could not load transaction
