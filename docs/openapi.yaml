@@ -130,6 +130,9 @@ paths:
           application/json:
             schema: 
               type: object
+              required:
+                - title
+                - balance
               properties:
                 title:
                   type: string
@@ -152,4 +155,67 @@ paths:
           description: An envelope with that title already exists
         '500':
           description: Could not update envelope
-    
+    delete:
+      tags:
+        - Envelope
+      summary: delete an Envelope
+      parameters:
+        - name: envelopeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 4
+      responses:
+        '204':
+          description: envelope deleted
+        '404':
+          description: envelope not found
+        '500':
+          description: could not delete envelope
+  /envelopes/transfers:
+    post:
+      tags:
+        - Envelope
+      summary: Move funds between envelopes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - from_envelope_id
+                - to_envelope_id
+                - amount
+              properties:
+                from_envelope_id:
+                  type: integer
+                  example: 1
+                to_envelope_id:
+                  type: integer
+                  example: 2
+                amount:
+                  type: number
+                  example: 3
+      responses:
+        '201':
+          description: Both updated envelopes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from:
+                    $ref: '#/components/schemas/Envelope'
+                  to:
+                    $ref: '#/components/schemas/Envelope'
+        '400':
+          description: |
+            - amount must be a number greater than 0
+            - Not enough money in that envelope
+            - Envelopes must be different
+        '404':
+          description: Envelope not found
+        '500':
+          description: Could not complete transfer
