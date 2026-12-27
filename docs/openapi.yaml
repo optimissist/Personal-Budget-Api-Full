@@ -57,6 +57,39 @@ paths:
                   $ref: '#/components/schemas/Envelope'
         '500':
           description: Could not load envelopes
+    post:
+      tags:
+        - Envelope
+      summary: Creates an envelope
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - balance
+              properties:
+                title:
+                  type: string
+                  example: Groceries
+                balance:
+                  type: number
+                  example: 250
+      responses:
+        '201':
+          description: The new envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: Invalid request body
+        '409':
+          description: An Envelope with that title already exists
+        '500':
+          description: Could not create envelope
   /envelopes/{envelopeId}:
     get:
       tags:
@@ -80,3 +113,43 @@ paths:
           description: envelope {id} not found
         '500':
           description: could not load envelope
+    put:
+      tags:
+        - Envelope
+      summary: Updates a Envelope
+      parameters:
+        - name: envelopeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: Groceries
+                balance:
+                  type: number
+                  example: 223
+      responses:
+        '200':
+          description: The envelope updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: Invalid Body.
+        '404':
+          description: Envelope not found
+        '409':
+          description: An envelope with that title already exists
+        '500':
+          description: Could not update envelope
+    

@@ -1,6 +1,6 @@
 const express = require('express');
 const db = require('../db');
-
+const {validateEnvelope} = require('../middleware/validation');
 const envelopesRouter = express.Router();
 
 const envelopesColumns = 'id, title, balance';
@@ -32,6 +32,40 @@ envelopesRouter.get('/', async (req, res) => {
 
 envelopesRouter.get('/:envelopeId',  (req, res) => {
   res.json(req.envelope);
-})
+});
+
+envelopesRouter.post('/', validateEnvelope, async (req, res) => {
+  const { title, balance } = req.body;
+
+  try {
+    const result = await db.query(
+      'INSERT INTO envelopes (title, balance) VALUES ($1, $2) RETURNING *',
+      [title, balance]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ message: `An envelope with that title already exists` });
+    }
+    res.status(500).json({ message: 'Could not create envelope' });
+  }
+});
+
+envelopesRouter.put('/:envelopeId', validateEnvelope, async (req, res) => {
+  const { title, balance } = req.body;
+
+  try {
+    const result = await db.query(
+      'UPDATE envelopes SET title = $1, balance = $2 WHERE id = $3 RETURNING *',
+      [title, balance, req.envelope.id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ message: `An envelope with that title already exists` });
+    }
+    res.status(500).json({ message: 'Could not update envelope' });
+  }
+});
 
 module.exports = envelopesRouter;
