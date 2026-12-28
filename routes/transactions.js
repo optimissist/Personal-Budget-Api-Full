@@ -1,6 +1,6 @@
 const express = require('express');
 const db = require('../db');
-const {validateTransaction, validateAmount} = require('../middleware/validation');
+const {validateTransaction, validateAmount, validateTransactionUpdate} = require('../middleware/validation');
 
 const transactionsRouter = express.Router();
 
@@ -73,6 +73,69 @@ transactionsRouter.post('/', validateAmount, validateTransaction, async (req, re
   } catch (err) {
     await client.query('ROLLBACK');
     res.status(500).json({ message: 'Could not create transaction' });
+  } finally {
+    client.release();
+  }
+});
+
+transactionsRouter.put('/:transactionId', validateAmount, validateTransactionUpdate, async (req, res) => {
+  const { amount, recipient, date } = req.body;
+  const { id, envelope_id } = req.transaction;
+  const difference = amount - Number(req.transaction.amount);
+
+  const client = await db.pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const envelopeResult = await client.query(
+      'SELECT * FROM envelopes WHERE id = $1 FOR UPDATE',
+      [envelope_id]
+    );
+
+    if (difference > Number(envelopeResult.rows[0].balance)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Not enough money in that envelope' });
+    }
+
+    await client.query(
+      'UPDATE envelopes SET balance = balance - $1 WHERE id = $2',
+      [difference, envelope_id]
+    );
+
+    const transactionResult = await client.query(
+      'UPDATE transactions SET amount = $1, recipient = COALESCE($2, recipient), date = COALESCE($3::date, date) WHERE id = $4 RETURNING *',
+      [amount, recipient, date, id]
+    );
+
+    await client.query('COMMIT');
+    res.status(200).json(transactionResult.rows[0]);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ message: 'Could not update transaction' });
+  } finally {
+    client.release();
+  }
+});
+
+transactionsRouter.delete('/:transactionId', async (req, res) => {
+  const client = await db.pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      'UPDATE envelopes SET balance = balance + $1 WHERE id = $2',
+      [req.transaction.amount, req.transaction.envelope_id]
+    );
+
+    await client.query('DELETE FROM transactions WHERE id = $1', [req.transaction.id]);
+
+    await client.query('COMMIT');
+    res.status(204).send();
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ message: 'Could not delete transaction' });
   } finally {
     client.release();
   }

@@ -235,29 +235,6 @@ paths:
                   $ref: '#/components/schemas/Transaction'
         '500':
           description: Could not load transactions
-  /transactions/{transactionId}:
-    get:
-      tags:
-        - Transaction
-      summary: get transaction with specific id
-      parameters:
-        - name: transactionId
-          in: path 
-          required: true
-          schema:
-            type: integer
-            example: 5
-      responses:
-        '200':
-          description: gets transaction with specific id
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Transaction'
-        '404': 
-          description: transaction {id} not found
-        '500':
-          description: could not load transaction
     post:
       tags:
         - Transaction
@@ -304,3 +281,91 @@ paths:
           description: Envelope not found
         '500':
           description: Could not create transaction
+  /transactions/{transactionId}:
+    get:
+      tags:
+        - Transaction
+      summary: get transaction with specific id
+      parameters:
+        - name: transactionId
+          in: path 
+          required: true
+          schema:
+            type: integer
+            example: 5
+      responses:
+        '200':
+          description: gets transaction with specific id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '404': 
+          description: transaction {id} not found
+        '500':
+          description: could not load transaction
+    put:
+      tags:
+        - Transaction
+      summary: Update a transaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  type: number
+                  example: 24.99
+                recipient:
+                  type: string
+                  example: Whole Foods
+                date:
+                  type: string
+                  format: date
+                  example: "2026-12-20"
+      responses:
+        '200':
+          description: The updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: |
+            - Not enough money in that envelope
+            - amount must be a number greater than 0
+            - recipient must be a non-empty string
+            - date must be a valid date
+        '404':
+          description: transaction not found
+        '500':
+          description: Could not update transaction
+    delete:
+      tags:
+        - Transaction
+      summary: delete a Transaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 4
+      responses:
+        '204':
+          description: transaction deleted
+        '404':
+          description: transaction not found
+        '500':
+          description: could not delete transaction

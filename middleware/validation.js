@@ -38,4 +38,19 @@ const validateTransaction = (req, res, next) => {
      next();
 }
 
-module.exports = {validateEnvelope, validateAmount, validateTransaction}
+const validateTransactionUpdate = (req, res, next) => {
+const {recipient, date} = req.body;
+
+  
+  if (recipient !== undefined && (typeof recipient !== 'string' || recipient.trim() === '')) {
+    return res.status(400).send({ message: 'recipient must be a non-empty string' });
+  }
+
+  if (date !== undefined && isNaN(Date.parse(date))) {
+    return res.status(400).send({ message: 'date must be a valid date' });
+  }
+
+  next();
+};
+
+module.exports = {validateEnvelope, validateAmount, validateTransaction, validateTransactionUpdate}
