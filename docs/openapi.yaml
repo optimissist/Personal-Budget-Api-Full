@@ -258,3 +258,49 @@ paths:
           description: transaction {id} not found
         '500':
           description: could not load transaction
+    post:
+      tags:
+        - Transaction
+      summary: Add transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - envelope_id
+                - amount
+                - recipient
+              properties:
+                envelope_id:
+                  type: integer
+                  example: 1
+                amount:
+                  type: number
+                  example: 24.99
+                recipient:
+                  type: string
+                  example: Whole Foods
+                date:
+                  type: string
+                  format: date
+                  example: "2026-12-20"
+      responses:
+        '201':
+          description: The new transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: |
+            - Not enough money in that envelope
+            - envelope_id must be a whole number
+            - recipient must be a non-empty string
+            - date must be a valid date
+            - amount must be a number greater than 0
+        '404':
+          description: Envelope not found
+        '500':
+          description: Could not create transaction
