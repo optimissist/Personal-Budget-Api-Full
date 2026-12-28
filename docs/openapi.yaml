@@ -1,0 +1,371 @@
+openapi: 3.0.0
+info:
+  title: Personal Budget Tracker
+  version: 1.0.0
+  description: A basic API for working with a personal budget tracker. 
+servers: 
+ - url: http://localhost:3000
+components:
+  schemas:
+    Envelope: #schema names are capitalized and singular
+      type: object #the other type you will see is array
+      properties:
+        id:
+          type: integer
+          example: 2
+        title:
+          maxLength: 50
+          type: string
+          example: "Groceries"
+        balance:
+          type: string
+          example: "400.00"
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        envelope_id:
+          type: integer
+          example: 2
+        amount:
+          type: string
+          example: "400.00"
+        recipient:
+          maxLength: 100
+          type: string
+          example: "Whole Foods"
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-11T08:00:00.000Z"
+paths:
+  /envelopes:
+    get:
+      tags:
+        - Envelope
+      summary: Get all envelopes
+      responses:
+        '200':
+          description: gets all envelopes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Envelope'
+        '500':
+          description: Could not load envelopes
+    post:
+      tags:
+        - Envelope
+      summary: Creates an envelope
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - balance
+              properties:
+                title:
+                  type: string
+                  example: Groceries
+                balance:
+                  type: number
+                  example: 250
+      responses:
+        '201':
+          description: The new envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: Invalid request body
+        '409':
+          description: An Envelope with that title already exists
+        '500':
+          description: Could not create envelope
+  /envelopes/{envelopeId}:
+    get:
+      tags:
+        - Envelope
+      summary: get envelope with specific id
+      parameters:
+        - name: envelopeId
+          in: path 
+          required: true
+          schema:
+            type: integer
+            example: 5
+      responses:
+        '200':
+          description: gets envelope with specific id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '404': 
+          description: envelope {id} not found
+        '500':
+          description: could not load envelope
+    put:
+      tags:
+        - Envelope
+      summary: Updates a Envelope
+      parameters:
+        - name: envelopeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: 
+              type: object
+              required:
+                - title
+                - balance
+              properties:
+                title:
+                  type: string
+                  example: Groceries
+                balance:
+                  type: number
+                  example: 223
+      responses:
+        '200':
+          description: The envelope updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: Invalid Body.
+        '404':
+          description: Envelope not found
+        '409':
+          description: An envelope with that title already exists
+        '500':
+          description: Could not update envelope
+    delete:
+      tags:
+        - Envelope
+      summary: delete an Envelope
+      parameters:
+        - name: envelopeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 4
+      responses:
+        '204':
+          description: envelope deleted
+        '404':
+          description: envelope not found
+        '500':
+          description: could not delete envelope
+  /envelopes/transfers:
+    post:
+      tags:
+        - Envelope
+      summary: Move funds between envelopes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - from_envelope_id
+                - to_envelope_id
+                - amount
+              properties:
+                from_envelope_id:
+                  type: integer
+                  example: 1
+                to_envelope_id:
+                  type: integer
+                  example: 2
+                amount:
+                  type: number
+                  example: 3
+      responses:
+        '201':
+          description: Both updated envelopes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from:
+                    $ref: '#/components/schemas/Envelope'
+                  to:
+                    $ref: '#/components/schemas/Envelope'
+        '400':
+          description: |
+            - amount must be a number greater than 0
+            - Not enough money in that envelope
+            - Envelopes must be different
+        '404':
+          description: Envelope not found
+        '500':
+          description: Could not complete transfer
+  /transactions:
+    get:
+      tags:
+        - Transaction
+      summary: Get all transactions
+      responses:
+        '200':
+          description: gets all transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '500':
+          description: Could not load transactions
+    post:
+      tags:
+        - Transaction
+      summary: Add transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - envelope_id
+                - amount
+                - recipient
+              properties:
+                envelope_id:
+                  type: integer
+                  example: 1
+                amount:
+                  type: number
+                  example: 24.99
+                recipient:
+                  type: string
+                  example: Whole Foods
+                date:
+                  type: string
+                  format: date
+                  example: "2026-12-20"
+      responses:
+        '201':
+          description: The new transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: |
+            - Not enough money in that envelope
+            - envelope_id must be a whole number
+            - recipient must be a non-empty string
+            - date must be a valid date
+            - amount must be a number greater than 0
+        '404':
+          description: Envelope not found
+        '500':
+          description: Could not create transaction
+  /transactions/{transactionId}:
+    get:
+      tags:
+        - Transaction
+      summary: get transaction with specific id
+      parameters:
+        - name: transactionId
+          in: path 
+          required: true
+          schema:
+            type: integer
+            example: 5
+      responses:
+        '200':
+          description: gets transaction with specific id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '404': 
+          description: transaction {id} not found
+        '500':
+          description: could not load transaction
+    put:
+      tags:
+        - Transaction
+      summary: Update a transaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  type: number
+                  example: 24.99
+                recipient:
+                  type: string
+                  example: Whole Foods
+                date:
+                  type: string
+                  format: date
+                  example: "2026-12-20"
+      responses:
+        '200':
+          description: The updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: |
+            - Not enough money in that envelope
+            - amount must be a number greater than 0
+            - recipient must be a non-empty string
+            - date must be a valid date
+        '404':
+          description: transaction not found
+        '500':
+          description: Could not update transaction
+    delete:
+      tags:
+        - Transaction
+      summary: delete a Transaction
+      parameters:
+        - name: transactionId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 4
+      responses:
+        '204':
+          description: transaction deleted
+        '404':
+          description: transaction not found
+        '500':
+          description: could not delete transaction
